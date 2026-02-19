@@ -68,22 +68,39 @@ export const signup = async (req, res) => {
 };
 
 export const login = async (req, res) => {
+  console.log("=== LOGIN REQUEST ===");
+  console.log("Body:", req.body);
+  console.log("Headers:", req.headers);
+  
   const { email, password } = req.body;
 
+  console.log("Extracted - Email:", email, "Password:", password ? "provided" : "missing");
+
   if (!email || !password) {
+    console.log("Validation failed: missing fields");
     return res.status(400).json({ message: "Email and password are required" });
   }
 
   try {
     const user = await User.findOne({ email });
-    if (!user) return res.status(400).json({ message: "Invalid credentials" });
-    // never tell the client which one is incorrect: password or email
+    console.log("User found:", user ? "yes" : "no");
+    
+    if (!user) {
+      console.log("User not found in database");
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
 
     const isPasswordCorrect = await bcrypt.compare(password, user.password);
-    if (!isPasswordCorrect) return res.status(400).json({ message: "Invalid credentials" });
+    console.log("Password correct:", isPasswordCorrect);
+    
+    if (!isPasswordCorrect) {
+      console.log("Password mismatch");
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
 
     generateToken(user._id, res);
 
+    console.log("Login successful");
     res.status(200).json({
       _id: user._id,
       fullName: user.fullName,

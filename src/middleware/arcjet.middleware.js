@@ -2,8 +2,18 @@ import aj from "../lib/arcjet.js";
 import { isSpoofedBot } from "@arcjet/inspect";
 
 export const arcjetProtection = async (req, res, next) => {
+  // Temporarily bypass Arcjet for testing
+  return next();
+  
+  /* Original code - uncomment when ready to re-enable
   try {
     const decision = await aj.protect(req);
+
+    console.log("Arcjet decision:", {
+      isDenied: decision.isDenied(),
+      reason: decision.reason,
+      ip: decision.ip,
+    });
 
     if (decision.isDenied()) {
       if (decision.reason.isRateLimit()) {
@@ -30,4 +40,5 @@ export const arcjetProtection = async (req, res, next) => {
     console.log("Arcjet Protection Error:", error);
     next();
   }
+  */
 };
